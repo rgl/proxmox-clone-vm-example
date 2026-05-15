@@ -1,3 +1,62 @@
 # About
 
 This creates and destroys a virtual machine using the [github.com/luthermonson/go-proxmox library](https://github.com/luthermonson/go-proxmox).
+
+## Usage
+
+Set your Proxmox host details:
+
+```bash
+cat >secrets.sh <<EOF
+export PROXMOX_URL='https://192.168.8.21:8006/api2/json'
+export PROXMOX_NODE='pve'
+export PROXMOX_USERNAME='root@pam'
+export PROXMOX_PASSWORD='vagrant'
+EOF
+source secrets.sh
+```
+
+Build:
+
+```bash
+go build
+```
+
+Create a Debian based VM:
+
+```bash
+# see https://github.com/rgl/debian-vagrant
+PROXMOX_VM_TEMPLATE_TAGS='debian-13;template' \
+PROXMOX_VM_TAGS='debian-13;proxmox-clone-vm-example' \
+    ./proxmox-clone-vm-example
+```
+
+Create a Ubuntu based VM:
+
+```bash
+# see https://github.com/rgl/ubuntu-vagrant
+PROXMOX_VM_TEMPLATE_TAGS='ubuntu-24.04;template' \
+PROXMOX_VM_TAGS='ubuntu-24.04;proxmox-clone-vm-example' \
+    ./proxmox-clone-vm-example
+```
+
+Create a Windows based VM:
+
+```bash
+# see https://github.com/rgl/windows-vagrant
+PROXMOX_VM_TEMPLATE_TAGS='windows-2022-uefi;template' \
+PROXMOX_VM_TAGS='windows-2022-uefi;proxmox-clone-vm-example' \
+    ./proxmox-clone-vm-example
+```
+
+Access the Proxmox Host, and execute commands inside the windows VM (tru the
+qemu agent that is running inside the VM):
+
+```bash
+ssh root@192.168.8.21
+vm_id="$(qm list | perl -ane 'print $F[0] if $F[1] eq "proxmox-clone-vm-example"')"
+qm agent $vm_id ping
+qm guest exec $vm_id -- ipconfig /all
+qm guest exec $vm_id -- pwsh.exe -Command Get-Service cloudbase-init
+exit
+```
