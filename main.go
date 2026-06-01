@@ -32,6 +32,7 @@ func main() {
 	)
 
 	client := proxmox.NewClient(os.Getenv("PROXMOX_URL"),
+		proxmox.WithProxyFromEnvironment(),
 		proxmox.WithHTTPClient(&http.Client{
 			Transport: &http.Transport{
 				TLSClientConfig: &tls.Config{

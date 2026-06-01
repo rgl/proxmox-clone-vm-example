@@ -12,6 +12,19 @@ export PROXMOX_URL='https://192.168.8.21:8006/api2/json'
 export PROXMOX_NODE='pve'
 export PROXMOX_USERNAME='root@pam'
 export PROXMOX_PASSWORD='vagrant'
+# NB to capture the traffic using mitmproxy, start mitmweb in a different
+#    shell, then enable the following if (i.e. change to if true).
+if false; then
+export http_proxy=http://127.0.0.1:8080
+export https_proxy=http://127.0.0.1:8080
+export no_proxy=
+export SSL_CERT_FILE=/usr/local/shared/ca-certificates/mitmproxy-ca.crt
+else
+unset http_proxy
+unset https_proxy
+unset no_proxy
+unset SSL_CERT_FILE
+fi
 EOF
 source secrets.sh
 ```
