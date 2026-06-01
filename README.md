@@ -53,12 +53,21 @@ PROXMOX_VM_TAGS='ubuntu-24.04;proxmox-clone-vm-example' \
     ./proxmox-clone-vm-example
 ```
 
-Create a Windows based VM:
+Create a Windows Server based VM:
 
 ```bash
 # see https://github.com/rgl/windows-vagrant
 PROXMOX_VM_TEMPLATE_TAGS='windows-2022-uefi;template' \
 PROXMOX_VM_TAGS='windows-2022-uefi;proxmox-clone-vm-example' \
+    ./proxmox-clone-vm-example
+```
+
+Create a Windows Client based VM:
+
+```bash
+# see https://github.com/rgl/windows-vagrant
+PROXMOX_VM_TEMPLATE_TAGS='windows-11-24h2-uefi;template' \
+PROXMOX_VM_TAGS='windows-11-24h2-uefi;proxmox-clone-vm-example' \
     ./proxmox-clone-vm-example
 ```
 
