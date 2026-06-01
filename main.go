@@ -338,6 +338,28 @@ func createVM(ctx context.Context, logger *slog.Logger, node *proxmox.Node, isLi
 		}
 	}
 
+	networkInterfaces, err := vm.AgentGetNetworkIFaces(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get network addresses from agent. vm_id=%d. err=%s.", vmid, err)
+	}
+	for _, networkInterface := range networkInterfaces {
+		logger.Info("network interface",
+			"vm_id", vm.VMID,
+			"name", networkInterface.Name,
+			"hardware_address", networkInterface.HardwareAddress,
+		)
+		for _, ip_address := range networkInterface.IPAddresses {
+			logger.Info("network interface ip address",
+				"vm_id", vm.VMID,
+				"name", networkInterface.Name,
+				"mac_address", networkInterface.HardwareAddress,
+				"ip_address_type", ip_address.IPAddressType,
+				"ip_address", ip_address.IPAddress,
+				"prefix", ip_address.Prefix,
+			)
+		}
+	}
+
 	return vm, nil
 }
 
