@@ -3,7 +3,7 @@ module github.com/rgl/proxmox-clone-vm-example
 go 1.26.3
 
 require (
-	github.com/luthermonson/go-proxmox v0.7.0
+	github.com/luthermonson/go-proxmox v0.7.1
 	go.yaml.in/yaml/v3 v3.0.4
 )
 
