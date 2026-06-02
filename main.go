@@ -313,6 +313,11 @@ func createVM(ctx context.Context, logger *slog.Logger, node *proxmox.Node, isLi
 		if status.ExitCode != 0 {
 			return nil, fmt.Errorf("cloud-init failed. vm_id=%d. exit_code=%d. err=%s. out=%s.", vmid, status.ExitCode, status.ErrData, status.OutData)
 		}
+		logger.Info("sending the ctrl+alt+f2 key combination", "vm_id", vm.VMID)
+		err = vm.SendKey(ctx, "ctrl-alt-f2")
+		if err != nil {
+			return nil, fmt.Errorf("failed to send the ctrl+alt+f2 key combination. vm_id=%d: %w", vmid, err)
+		}
 	} else {
 		logger.Info("waiting for cloudbase-init to finish",
 			"vm_id", vm.VMID,
@@ -335,6 +340,11 @@ func createVM(ctx context.Context, logger *slog.Logger, node *proxmox.Node, isLi
 		output := strings.Split(strings.TrimSpace(status.OutData), "\n")
 		if len(output) == 0 || output[len(output)-1] != "DONE!" {
 			return nil, fmt.Errorf("cloudbase-init failed. vm_id=%d. exit_code=%d. err=%s. out=%s.", vmid, status.ExitCode, status.ErrData, status.OutData)
+		}
+		logger.Info("sending the ctrl+alt+delete key combination", "vm_id", vm.VMID)
+		err = vm.SendKey(ctx, "ctrl-alt-delete")
+		if err != nil {
+			return nil, fmt.Errorf("failed to send the ctrl+alt+delete key combination. vm_id=%d: %w", vmid, err)
 		}
 	}
 
