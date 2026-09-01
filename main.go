@@ -207,6 +207,48 @@ func createVM(ctx context.Context, logger *slog.Logger, node *proxmox.Node, isLi
 		return nil, fmt.Errorf("error waiting for VM to configure tags. task_upid=%s: %w", configTask.UPID, err)
 	}
 
+	// windows: patch the vm config to nudge windows into doing ssd trim.
+	// NB when using a qemu/kvm based hypervisor, ssd trim is only available when
+	//    discard_granularity is set to 8K (or higher), otherwise,
+	//    defrag.exe C: /H /L fails as: Incorrect function. (0x80070001) error.
+	//    NB when using proxmox, there is no explicit way to set discard_granularity.
+	//       it could be set using qemu_additional_args argument, but when using
+	//       non-root user token, that fails as: only root can set 'args' config, so
+	//       we do not do it.
+	//    see lsblk -o NAME,PHY-SEC,LOG-SEC,DISC-GRAN,DISC-ALN
+	//    see fsutil.exe behavior query DisableDeleteNotify
+	//    see /etc/libvirt/qemu/{vm_name}.xml (when using libvirt).
+	//    see /etc/pve/qemu-server/{vm_id}.conf (when using proxmox).
+	//    see https://github.com/virtio-win/kvm-guest-drivers-windows/issues/1574
+	//    see https://github.com/rgl/windows-vagrant/commit/d59a88cef42125b46392133e9559d23a6169c278
+	if !isLinuxVM {
+		logger.Info("configuring VM ssd trim",
+			"vm_id", vm.VMID,
+			"vm_name", vm.Name,
+		)
+		// NB this could also be done in each disk config. but since the
+		//    proxmox ui does not have a way for that, it seemed safer to set
+		//    it as a arg.
+		// TODO get the disk devices from the actual VM config instead of blindly setting scsi0.
+		// see https://pve.proxmox.com/pve-docs/api-viewer/#/nodes/{node}/qemu/{vmid}/config
+		configTask, err := vm.Config(ctx, proxmox.VirtualMachineOption{
+			Name: "args",
+			Value: fmt.Sprintf("%s %s",
+				vm.VirtualMachineConfig.Args,
+				"-set device.scsi0.discard_granularity=8K"),
+		})
+		if err != nil {
+			return nil, fmt.Errorf("failed to configure VM ssd trim. vm_id=%d: %w", vmid, err)
+		}
+		logger.Info("waiting for VM to configure ssd trim",
+			"task_upid", configTask.UPID,
+		)
+		err = configTask.WaitFor(ctx, 300)
+		if err != nil {
+			return nil, fmt.Errorf("error waiting for VM to configure ssd trim. task_upid=%s: %w", configTask.UPID, err)
+		}
+	}
+
 	var cloudInitUserData string
 	if isLinuxVM {
 		logger.Info("configuring cloud-init",
