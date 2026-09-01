@@ -406,7 +406,7 @@ func destroyVM(ctx context.Context, logger *slog.Logger, vm *proxmox.VirtualMach
 	}
 
 	logger.Info("deleting the VM")
-	deleteTask, err := vm.Delete(ctx)
+	deleteTask, err := vm.Delete(ctx, nil)
 	if err != nil {
 		logger.Error("failed to delete VM",
 			"vm_id", vm.VMID,
